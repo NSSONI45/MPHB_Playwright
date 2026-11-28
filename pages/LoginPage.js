@@ -2,7 +2,7 @@
 import { BasePage } from './BasePage.js';
 import { URLS } from '../config/url.js';
 import { ENV } from '../config/env.js';
-
+// Latest update by 28/11/2026
 export class LoginPage extends BasePage {
   constructor(page) {
     super(page);
