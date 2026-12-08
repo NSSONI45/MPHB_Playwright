@@ -1,8 +1,8 @@
-
+import fs from 'fs';
+import path from 'path';
 import { expect } from '@playwright/test';
 import { BasePage } from './BasePage.js';
 import { URLS } from '../config/url.js';
-
 export class RegistrationPage extends BasePage {
   constructor(page) {
     super(page);
@@ -26,6 +26,7 @@ export class RegistrationPage extends BasePage {
   }
   async enterMobileNumber() {
     const mobile = '9' + Math.floor(100000000 + Math.random() * 900000000);
+    this.mobile = mobile;
     console.log('Generated Mobile Number:', mobile);
     const mobileField = this.page.getByRole('textbox',{ name: 'Mobile No. *' }
     );
@@ -48,10 +49,11 @@ export class RegistrationPage extends BasePage {
 
   async enterEmail() {
     const email = `test${Date.now()}@mail.com`;
+    this.email = email;
     const emailField = this.page.getByRole('textbox',{ name: ' Email ID *' });
     await this.fill(emailField, email);
     await this.click(this.page.getByRole('button', { name: ' Send Email OTP'}));
-    await this.verifyVisible(this.page.getByText('OTP sent to your email'))
+    await this.verifyVisible(this.page.getByText('OTP sent to your email'));
     const otpLocator = this.page.locator('text=Your email OTP is:');
     await this.verifyVisible(otpLocator);
     const emailOtpText = await otpLocator.textContent();
@@ -79,14 +81,35 @@ export class RegistrationPage extends BasePage {
   }
 
   async registerNewUser() {
+  //async registerNewUser() {
     await this.open();
     await this.selectUserDetails();
     await this.enterMobileNumber();
     await this.enterEmail();
     await this.submitRegistration();
+
     const regId = await this.getRegistrationId();
+
+    const userData = {
+      registrationId: regId,
+      email: this.email,
+      mobileNumber: this.mobile
+    };
+
+    const outputFolder = path.join(
+      process.cwd(),
+      'test-results'
+    );
+    fs.mkdirSync(outputFolder, {
+      recursive: true
+    });
+    fs.writeFileSync(
+      path.join(outputFolder, 'user-data.json'),
+      JSON.stringify(userData, null, 2)
+    );
+    console.log('User Data Saved Successfully');
     console.log('Registration Completed Successfully. Registration ID IS:', regId);
     await this.wait(3000);
     return regId;
+    }
   }
-}

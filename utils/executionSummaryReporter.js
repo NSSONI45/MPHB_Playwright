@@ -55,6 +55,28 @@ class ExecutionSummaryReporter {
 
     const projectName = this.projects.join(', ') || 'N/A';
 
+    let userData = {
+  registrationId: 'N/A',
+  email: 'N/A',
+  mobileNumber: 'N/A'
+};
+
+try {
+  const userDataPath = path.join(
+    process.cwd(),
+    'test-results',
+    'user-data.json'
+  );
+
+  if (fs.existsSync(userDataPath)) {
+    userData = JSON.parse(
+      fs.readFileSync(userDataPath, 'utf8')
+    );
+  }
+} catch (error) {
+  console.log('Unable to read user data:', error.message);
+}
+
     let report = `
 Playwright Test Execution Summary
 =================================
@@ -68,6 +90,13 @@ Summary:
 - Failed  : ${failed}
 - Flaky   : ${flaky}
 - Skipped : ${skipped}
+
+  User Details
+=================================
+Registration ID : ${userData.registrationId}
+Email           : ${userData.email}
+Mobile Number   : ${userData.mobileNumber}
+
 
 Test Execution Details
 =================================
