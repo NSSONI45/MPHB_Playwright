@@ -55,11 +55,14 @@ class ExecutionSummaryReporter {
 
     const projectName = this.projects.join(', ') || 'N/A';
 
-    let userData = {
+  let userData = {
+  architectName: 'N/A',
+  architectAddress: 'N/A',  
   registrationId: 'N/A',
   email: 'N/A',
-  mobileNumber: 'N/A'
-};
+  mobileNumber: 'N/A',
+  applicationNumber: 'N/A'
+  };
 
 try {
   const userDataPath = path.join(
@@ -91,12 +94,14 @@ Summary:
 - Flaky   : ${flaky}
 - Skipped : ${skipped}
 
-  User Details
-=================================
-Registration ID : ${userData.registrationId}
-Email           : ${userData.email}
-Mobile Number   : ${userData.mobileNumber}
-
+  Architect Empanelment User Details
+=====================================
+Architect Name     : ${userData.architectName}
+Architect Address  : ${userData.architectAddress}
+Registration ID    : ${userData.registrationId}
+Email              : ${userData.email}
+Mobile Number      : ${userData.mobileNumber}
+Application Number : ${userData.applicationNumber}
 
 Test Execution Details
 =================================

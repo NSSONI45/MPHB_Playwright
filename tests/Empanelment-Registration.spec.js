@@ -1,5 +1,6 @@
-
-import { test } from '@playwright/test';
+import fs from 'fs';
+import path from 'path';
+import { test, expect } from '@playwright/test';
 import { ENV } from '../config/env.js';
 import { RegistrationPage } from '../pages/RegistrationPage.js';
 import { LoginPage } from '../pages/LoginPage.js';
@@ -8,9 +9,20 @@ test.describe.configure({
   mode: 'serial',
   timeout: ENV.TIMEOUT
 });
-
 let regId;
+let ApplicationNo = '';
+let ArchitectName;
+let ArchitectAddress;
+//******************************************* */
+// Login function for reusability 
+ async function relogin(page) {
+  const loginPage = new LoginPage(page);
+  await loginPage.open();
+  await loginPage.login(regId, ENV.NEW_PASSWORD);
+  await page.waitForTimeout(3000);
+}
 
+//************************************************* */
 test('TCS001_Empanelment_UserRegistration', async ({ page }) => {
   const registrationPage = new RegistrationPage(page);
   regId = await registrationPage.registerNewUser();
@@ -27,162 +39,264 @@ test('TCS002_Empanelment_Login and ChangePassword', async ({ page }) => {
 });
 
 test('TCS003_Relogin with Changed Password', async ({ page }) => {
-
   const loginPage = new LoginPage(page);
   await loginPage.open();
   await loginPage.login(regId, ENV.NEW_PASSWORD);
   await page.waitForTimeout(3000);
-  
-// //**************************************************************** */
-//   await page.getByRole('link', { name: 'Manage Empanelment', description: 'Manage Empanelment' }).click();
-//   await page.locator('#home1 input[name="architect_name"]').click();
-//   await page.locator('#home1 input[name="architect_name"]').fill('Sunil Kumar SK');
-//   await page.locator('select[name="gender"]').selectOption('1');
-//   await page.getByRole('textbox', { name: 'dd-mm-yyyy' }).click();
-//   await page.getByRole('textbox', { name: 'dd-mm-yyyy' }).fill('30-06-1985');
-//   await page.locator('#home1').getByText('No file chosen').click();
-//   await page.locator('#photo_file').setInputFiles('person.jpeg');
-//   const page1Promise = page.waitForEvent('popup');
-//   await page.getByRole('link', { name: 'View' }).click();
-//   const page1 = await page1Promise;
-//   await page.locator('input[name="mobile_no"]').click();
-//   await page.locator('input[name="mobile_no"]').fill('9911114141');
-//   await page.getByRole('radio', { name: 'Yes' }).check();
-//   await expect(page.locator('input[name="email"]')).toBeVisible();
-//   await page.locator('input[name="email"]').click();
-//   await page.locator('input[name="email"]').fill('ss@gmail.com');
-//   await page.locator('input[name="email"]').press('Tab');
-//   await page.locator('input[name="pan_no"]').press('CapsLock');
-//   await page.locator('input[name="pan_no"]').fill('CEMSW4545Q');
-//   await page.locator('input[name="pan_no"]').press('Tab');
-//   await page.locator('textarea[name="any_other_awards"]').press('CapsLock');
-//   await page.locator('textarea[name="any_other_awards"]').fill('Comment for Award and Landmar Achivement, ');
-//   await page.getByRole('textbox', { name: 'Address' }).click();
-//   await page.getByRole('textbox', { name: 'Address' }).fill('G510 MAyfair Apartment Near Kolar Road Bhopal');
-//   await page.locator('select[name="experience_years"]').selectOption('10');
-//   await page.locator('select[name="experience_months"]').selectOption('5');
-//   await page.locator('input[name="turnover_lacs"]').click();
-//   await page.locator('input[name="turnover_lacs"]').fill('150000000');
-//   await page.locator('input[name="income_tax_paid"]').click();
-//   await page.locator('input[name="income_tax_paid"]').fill('150000');
-//   await page.getByRole('button', { name: 'Save & Next' }).click();
-//   await expect(page.getByText('Application details submitted')).toBeVisible();
-//   await page.getByRole('button', { name: 'OK' }).click();
-//   await expect(page.getByRole('tab', { name: 'Qualification' })).toBeVisible();
-//   await page.locator('path').click();
-//   await page.getByRole('option', { name: 'B.Arch (Bachelor of' }).click();
-//   await page.getByRole('row', { name: '1 Graduation * B.Arch (' }).getByPlaceholder('YYYY').click();
-//   await page.getByRole('row', { name: '1 Graduation * B.Arch (' }).getByPlaceholder('YYYY').fill('2006');
-//   await page.getByRole('row', { name: '1 Graduation * B.Arch (' }).getByPlaceholder('e.g., 85.5, B+').click();
-//   await page.getByRole('row', { name: '1 Graduation * B.Arch (' }).getByPlaceholder('e.g., 85.5, B+').fill('85');
-//   await page.locator('.btn.btn-dark > .fa-solid').first().click();
-//   await page.getByRole('row', { name: '1 Graduation * B.Arch (' }).getByLabel('', { exact: true }).setInputFiles('marksheet.pdf');
-//   await page.getByRole('textbox', { name: 'Enter stream' }).click();
-//   await page.getByRole('textbox', { name: 'Enter stream' }).fill('MCA');
-//   await page.getByRole('textbox', { name: 'Enter stream' }).press('Tab');
-//   await page.getByRole('row', { name: 'Post-Graduation MCA' }).getByPlaceholder('YYYY').fill('201');
-//   await page.getByRole('cell').filter({ hasText: /^$/ }).nth(4).click();
-//   await page.getByText('Graduation passing year').click();
-//   await page.getByRole('textbox', { name: 'Enter stream' }).click();
-//   await page.getByRole('textbox', { name: 'Enter stream' }).press('Tab');
-//   await page.getByText('It cannot be before').click();
-//   await page.getByText('Graduation passing year').click();
-//   await page.getByRole('cell', { name: 'It cannot be before 1950' }).getByPlaceholder('YYYY').click();
-//   await page.getByRole('cell', { name: 'It cannot be before 1950' }).getByPlaceholder('YYYY').fill('2010');
-//   await page.getByRole('row', { name: 'Post-Graduation MCA 2010' }).getByPlaceholder('e.g., 85.5, B+').click();
-//   await page.getByRole('row', { name: 'Post-Graduation MCA 2010' }).getByPlaceholder('e.g., 85.5, B+').fill('90');
-//   await page.locator('tr:nth-child(2) > td:nth-child(6) > .d-flex > .btn > .fa-solid').click();
-//   await page.getByRole('row', { name: '2 Post-Graduation MCA 2010' }).getByLabel('', { exact: true }).setInputFiles('marksheet.pdf');
-//   await page.getByRole('button', { name: 'Save & Next' }).click();
-//   await expect(page.getByText('Qualification details saved')).toBeVisible();
-//   await page.locator('body').press('ControlOrMeta+0');
-//   await page.locator('input[name="council_of_architecture"]').click();
-//   await page.locator('input[name="council_of_architecture"]').fill('COA-2710-A-01');
-//   await page.locator('input[name="council_of_architecture"]').press('Tab');
-//   await page.getByText('Choose File').click();
-//   await page.getByLabel('Choose FileNo file chosen').setInputFiles('COA Doc.pdf');
-//   await page.locator('#certificate_issued_date').click();
-//   await page.getByRole('gridcell', { name: 'Choose Thursday, November 26th,' }).click();
-//   await page.locator('#certificate_validity_date').click();
-//   await page.getByRole('gridcell', { name: 'Choose Thursday, November 26th,' }).click();
-//   await page.getByRole('option', { name: '2040' }).click();
-//   await page.getByRole('option', { name: 'Nov' }).click();
-//   await page.getByRole('gridcell', { name: 'Choose Friday, November 30th,' }).click();
-//   await page.getByRole('button', { name: 'Save' }).click();
-//   await expect(page.getByText('Certificate details saved')).toBeVisible();
-//   await page.getByRole('button', { name: 'OK' }).click();
-//   await expect(page.getByText('Minimum 3 years of ITR')).toBeVisible();
-//   await page.locator('form').filter({ hasText: 'ITR Documents+ Add NewMinimum' }).getByRole('button').click();
-//   await page.getByRole('textbox', { name: 'Enter document name' }).click();
-//   await page.getByRole('textbox', { name: 'Enter document name' }).fill('ITR1');
-//   await page.getByRole('button', { name: 'Choose File' }).setInputFiles('ITR1.pdf');
-//   await page.getByRole('button', { name: 'Save Document' }).click();
-//   await expect(page.getByText('Document added successfully')).toBeVisible();
-//   await page.getByRole('button', { name: '+ Add New' }).first().click();
-//   await page.getByRole('textbox', { name: 'Enter document name' }).click();
-//   await page.getByRole('textbox', { name: 'Enter document name' }).fill('ITR2');
-//   await page.getByRole('textbox', { name: 'Enter document name' }).press('Tab');
-//   await page.getByRole('button', { name: 'Choose File' }).setInputFiles('ITR2.pdf');
-//   await page.getByRole('button', { name: 'Save Document' }).click();
-//   await page.getByRole('button', { name: '+ Add New' }).first().click();
-//   await page.getByRole('textbox', { name: 'Enter document name' }).click();
-//   await page.getByRole('textbox', { name: 'Enter document name' }).fill('ITR3');
-//   await page.getByRole('button', { name: 'Choose File' }).setInputFiles('ITR3.pdf');
-//   await page.getByRole('button', { name: 'Save Document' }).click();
-//   await expect(page.getByText('ITR requirement completed.')).toBeVisible();
-//   await page.getByRole('button', { name: '+ Add New' }).nth(1).click();
-//   await page.getByRole('textbox', { name: 'Project Name *' }).click();
-//   await page.getByRole('textbox', { name: 'Project Name *' }).fill('Pri');
-//   await page.getByRole('textbox', { name: 'Project Name *' }).press('CapsLock');
-//   await page.getByRole('textbox', { name: 'Project Name *' }).fill('PRIME MINISTER SUCCESS EMPLEMENT001');
-//   await page.getByRole('textbox', { name: 'Place *' }).click();
-//   await page.getByRole('textbox', { name: 'Place *' }).fill('BHOPAL');
-//   await page.getByRole('textbox', { name: 'Cost *' }).click();
-//   await page.getByRole('textbox', { name: 'Cost *' }).fill('200000000');
-//   await page.getByLabel('Year *').selectOption('2024');
-//   await page.getByText('On going').click();
-//   await page.getByRole('radio', { name: 'On going' }).check();
-//   await page.getByRole('button', { name: 'Save Project' }).click();
-//   await expect(page.getByText('Project added')).toBeVisible();
-//   await expect(page.getByRole('cell', { name: 'On going' })).toBeVisible();
-//   await expect(page.getByRole('button', { name: 'Next' })).toBeVisible();
-//   await page.getByRole('button', { name: 'Next' }).click();
-//   await expect(page.getByRole('heading', { name: 'Other Details' })).toBeVisible();
-//   await page.locator('textarea[name="member_of_town_planners"]').click();
-//   await page.locator('textarea[name="member_of_town_planners"]').fill('m');
-//   await page.locator('textarea[name="member_of_town_planners"]').press('CapsLock');
-//   await page.locator('textarea[name="member_of_town_planners"]').fill('');
-//   await page.locator('textarea[name="member_of_town_planners"]').press('CapsLock');
-//   await page.locator('textarea[name="member_of_town_planners"]').fill('MOITPOT-2710-001');
-//   await page.locator('textarea[name="member_of_indian_architecture"]').click();
-//   await page.locator('textarea[name="member_of_indian_architecture"]').fill('MOIIOA-2710-001');
-//   await page.locator('textarea[name="empanelment_in_mp"]').click();
-//   await page.locator('textarea[name="empanelment_in_mp"]').fill('ERRIOGSGOMP-2710-001');
-//   await page.getByRole('button', { name: 'Save & Next' }).click();
-//   await expect(page.getByText('Other additional details')).toBeVisible();
-//   await page.getByRole('button', { name: 'OK' }).click();
-//   await page.getByRole('textbox', { name: 'Remark (optional)' }).click();
-//   await page.getByRole('textbox', { name: 'Remark (optional)' }).fill('THIS ');
-//   await page.getByRole('textbox', { name: 'Remark (optional)' }).press('CapsLock');
-//   await page.getByRole('textbox', { name: 'Remark (optional)' }).press('CapsLock');
-//   await page.getByRole('textbox', { name: 'Remark (optional)' }).fill('THIS IS THE FINAL REMARK AS PER THE ACKNOWLEDGE PART.');
-//   await page.getByRole('checkbox', { name: 'I hereby give my consent to' }).check();
-//   await page.getByRole('checkbox', { name: 'I self-certify and declare' }).check();
-//   await expect(page.getByRole('button', { name: 'Submit Application' })).toBeVisible();
-//   await page.getByRole('button', { name: 'Submit Application' }).click();
-//   await expect(page.getByRole('heading', { name: 'Confirm Application Submission' })).toBeVisible();
-//   await expect(page.getByRole('button', { name: 'Yes, Submit Application' })).toBeVisible();
-//   await page.getByRole('button', { name: 'Yes, Submit Application' }).click();
-//   await expect(page.getByRole('heading', { name: 'Submission Successful' })).toBeVisible();
-//   await expect(page.getByText('Application No: 153864815507')).toBeVisible();
-//   await page.getByRole('button', { name: 'OK' }).click();
-//   await page.getByRole('button', { name: 'Next' }).click();
-//   await page.getByRole('button', { name: 'Next' }).click();
-//   await page.getByRole('button', { name: 'Next' }).click();
-//   await page.getByRole('button', { name: 'Next' }).click();
-//   await expect(page.getByText('Already submitted')).toBeVisible();
-//   await page.getByRole('button', { name: 'Preview Application' }).click();
-//   await expect(page.getByRole('heading', { name: 'Sunil Kumar SK' })).toBeVisible();
-//   await page.getByText('Close').click();
-//   await page.waitForTimeout(5000);
 });
+
+test('TCS004_Application Details_Creation', async ({ page }) => {
+  await relogin(page);
+  await page.waitForTimeout(3000);
+  // File data read
+  const userData = JSON.parse(
+  fs.readFileSync(
+    path.join(process.cwd(), 'test-results', 'user-data.json'),
+    'utf8'
+  )
+);
+const mobile = userData.mobileNumber;
+const email = userData.email; 
+  
+  await page.getByRole('link', { name: 'Manage Empanelment', description: 'Manage Empanelment' }).click();
+  await page.locator('#home1 input[name="architect_name"]').click();
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const suffix = Array.from({ length: 4 }, () =>alphabet[Math.floor(Math.random() * alphabet.length)]).join('');
+  const ArchitectName = `SNS KUMAR ${suffix}`;
+  await page.locator('#home1 input[name="architect_name"]').fill(ArchitectName);
+  await page.locator('select[name="gender"]').selectOption('1');
+  await page.getByRole('textbox', { name: 'dd-mm-yyyy' }).click();
+  await page.getByRole('textbox', { name: 'dd-mm-yyyy' }).fill('30-06-1985');
+  await page.setInputFiles('#photo_file', 'test-data/image3.jpeg');
+  await expect(page.getByRole('link', { name: 'View' })).toBeVisible();
+  await page.locator('input[name="mobile_no"]').fill(mobile);
+  await expect(page.locator('input[name="mobile_no"]')).toHaveValue(mobile);
+  await page.getByRole('radio', { name: 'Yes' }).check();
+  await expect(page.locator('input[name="whatsapp_no"]')).toHaveValue(mobile);
+  await page.locator('input[name="email"]').fill(email);
+  const randomDigits = Math.floor(1000 + Math.random() * 9000);
+  const panNumber = `RSNSA${randomDigits}T`;
+  await page.locator('input[name="pan_no"]').fill(panNumber);
+  console.log('Generated PAN:', panNumber);
+  await page.locator('textarea[name="any_other_awards"]').fill('Comment for Award and Landmark Achivement. ');
+// Address details
+ const ArchitectAddress =
+  'G510 MAyfair Apartment Near Kolar Road Bhopal, Madhya Pradesh Pin: 462045';
+  await page.getByRole('textbox', { name: 'Address' }).fill(ArchitectAddress);
+ // Experience and Financial details
+  await page.locator('select[name="experience_years"]').selectOption('10');
+  await page.locator('select[name="experience_months"]').selectOption('5');
+  await page.locator('input[name="turnover_lacs"]').fill('200000000');
+  await page.locator('input[name="income_tax_paid"]').fill('256000');
+  await expect(page.getByRole('button', { name: 'Save & Next ' })).toBeEnabled();
+// Add data in User data file 
+const userDataPath = path.join(
+  process.cwd(),
+  'test-results',
+  'user-data.json'
+);
+userData.architectName = ArchitectName;
+userData.architectAddress = ArchitectAddress;
+fs.writeFileSync(
+  userDataPath,
+  JSON.stringify(userData, null, 2)
+);
+//
+
+  await page.getByRole('button', { name: 'Save & Next ' }).click();
+  //await expect(page.getByText('Application details submitted')).toBeVisible();
+  await page.getByRole('button', { name: 'OK' }).click();
+  await page.waitForTimeout(3000);
+});
+
+
+test('TCS005_Application Details_Update', async ({ page }) => {
+  await relogin(page);
+  await page.getByRole('link', { name: 'Manage Empanelment', description: 'Manage Empanelment' }).click();
+  await page.locator('#home1 input[name="architect_name"]').click();
+  const randomDigits = Math.floor(1000 + Math.random() * 9000);
+  const panNumber = `RSNSA${randomDigits}T`;
+  await page.locator('input[name="pan_no"]').fill(panNumber);
+  console.log('Generated PAN:', panNumber);
+  await page.locator('textarea[name="any_other_awards"]').fill('Updated Comments : For Award and Landmark Achivement. ');
+  await page.getByRole('textbox', { name: 'Address' }).fill('Updated Address : G510 MAyfair Apartment Near Kolar Road Bhopal, Madhya Pradesh Pin: 462045');
+  await page.locator('select[name="experience_years"]').selectOption('10');
+  await page.locator('select[name="experience_months"]').selectOption('5');
+  await page.locator('input[name="turnover_lacs"]').fill('255000000');
+  await page.locator('input[name="income_tax_paid"]').fill('267000');
+  await expect(page.getByRole('button', { name: 'Update & Next ' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Update & Next ' }).click();
+  //await expect(page.getByText('Application details submitted')).toBeVisible();
+  await page.getByRole('button', { name: 'OK' }).click();
+  await page.waitForTimeout(3000);
+
+});
+
+test('TCS006_Application Qualification', async ({ page }) => {
+  await relogin(page);
+  await page.getByRole('link', { name: 'Manage Empanelment', description: 'Manage Empanelment' }).click();
+  await page.getByRole('tab', { name: 'Qualification' }).click();
+  await expect(page.getByRole('heading', { name: 'Qualification' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Save & Next' })).toBeVisible();
+  //*********Degree Selection ***************
+  await page.locator('#react-select-2-input').click();
+  await page.waitForTimeout(1000);
+  const options = page.getByRole('option');
+  const degreeArray = await options.allTextContents();
+  console.log(degreeArray);
+  const selectedDegree = degreeArray[2];
+  console.log('Selected:', selectedDegree);
+  // 3rd option click
+  await options.nth(2).click();
+  //await options.nth(2).click();
+  await page.locator('[name="graduation.passing_year_to"]').fill('2010');
+  await page.locator('input[name="graduation.grade_percentage"]').fill('88');
+
+  //********* */ File Marksheet Upload *************
+  await page.locator('#degree-upload-graduation').setInputFiles(
+    'test-data/marksheet1.pdf'
+  );
+  await expect(page.getByRole('link', { name: 'View Uploaded Document' })).toBeVisible();
+
+  // PG Details update
+  await page.locator('[name="postGraduation.stream"]').fill('M.Com');
+  await page.locator('[name="postGraduation.passing_year_to"]').fill('2012');
+  await page.locator('input[name="postGraduation.grade_percentage"]').fill('90');
+  // PG File Upload
+  await page.locator('#degree-upload-postGraduation').setInputFiles
+    ('test-data/marksheet2.pdf');
+  // next button click
+  await expect(page.getByRole('button', { name: 'Save & Next' })).toBeVisible();
+  await page.getByRole('button', { name: 'Save & Next' }).click();
+  await expect(page.getByRole('heading', { name: 'Certificate Details' })).toBeVisible();
+
+});
+
+
+test('TCS007_Certificate Details', async ({ page }) => {
+  await relogin(page);
+  await page.getByRole('link', { name: 'Manage Empanelment', description: 'Manage Empanelment' }).click();
+  await page.getByRole('tab', { name: 'Qualification' }).click();
+  await expect(page.getByRole('heading', { name: 'Qualification' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Save & Next' })).toBeVisible();
+  // Going to Manage Empanelment and Certificate Details Tab
+  await page.getByRole('link', { name: 'Manage Empanelment', description: 'Manage Empanelment' }).click();
+  await page.getByRole('tab', { name: 'Certificate Details' }).click();
+  await expect(page.getByRole('heading', { name: 'Certificate Details' })).toBeVisible();
+  //Randomly generated Council of Architecture number
+  const COA = `CA/2021/${Math.floor(10000 + Math.random() * 90000)}`;
+  await page.locator('input[name="council_of_architecture"]').fill(COA);
+  // Upload COA Document
+  await page.setInputFiles('#coa_file', 'test-data/COA.pdf');
+  await expect(page.getByRole('link', { name: 'View' })).toBeVisible();
+  await page.locator('#certificate_issued_date').fill('10-11-2024');
+  await page.locator('#certificate_validity_date').fill('22-12-2040');
+  await page.locator('#certificate_validity_date').click();
+  await expect(page.getByRole('button', { name: 'Save' })).toBeVisible();
+  await page.getByRole('button', { name: 'Save' }).click();
+  //await expect(page.getByText('Certificate details saved')).toBeVisible();
+  await page.getByRole('button', { name: 'OK' }).click();
+  //***************************************/
+  // ITR Documents Upload and validation
+  //***************************************/
+  await expect(page.getByText('Minimum 3 years of ITR')).toBeVisible();
+  const currentYear = new Date().getFullYear();
+  const itrFiles = [
+    'test-data/ITR1.pdf',
+    'test-data/ITR2.pdf',
+    'test-data/ITR3.pdf'
+  ];
+
+  for (let i = 0; i < itrFiles.length; i++) {
+    //await page.getByRole('button', { name: '+ Add New' }).click();
+    await page.locator('text=ITR Documents').locator('..').getByRole('button', { name: '+ Add New' }).click();
+    // ITR 2024, ITR 2025, ITR 2026
+    const documentName = `ITR ${currentYear - 2 + i}`;
+    await page.getByPlaceholder('Enter document name').fill(documentName);
+    await page.locator('input[name="newDocFile"]').setInputFiles(itrFiles[i]);
+    await page.getByRole('button', { name: 'Save Document' }).click();
+    await page.waitForTimeout(3000);
+  }
+  await expect(page.getByText('ITR requirement completed.')).toBeVisible();
+  await expect(page.getByText('/3 uploaded')).toBeVisible();
+  await page.getByRole('button', { name: '+ Add New' }).nth(1).click();
+
+  // Add randomly generated Project Name, Place, Cost, Year and Status
+  await page.getByRole('textbox', { name: 'Project Name *' }).click();
+  const randomLetter = String.fromCharCode(65 + Math.floor(Math.random() * 26));
+  const randomNumber = String(Math.floor(100 + Math.random() * 900));
+  const govtSchemeNo = `GOVT-SCHEM SNS-222710-${randomLetter}-${randomNumber}`;
+  console.log(govtSchemeNo);
+
+  await page.getByRole('textbox', { name: 'Project Name *' }).fill(govtSchemeNo);
+  await page.getByRole('textbox', { name: 'Place *' }).click();
+  await page.getByRole('textbox', { name: 'Place *' }).fill('BHOPAL');
+  await page.getByRole('textbox', { name: 'Cost *' }).click();
+  await page.getByRole('textbox', { name: 'Cost *' }).fill('250000000');
+  await page.getByLabel('Year *').selectOption('2024');
+  await page.getByText('On going').click();
+  await page.getByRole('radio', { name: 'On going' }).check();
+  await expect(page.getByRole('button', { name: 'Save Project' })).toBeVisible();
+  await page.getByRole('button', { name: 'Save Project' }).click();
+  await expect(page.getByText('Project added')).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'On going' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Next' })).toBeVisible();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.locator('.mb-3.col-md-12 > .form-label > .text-danger').first().click({ modifiers: ['ControlOrMeta'] });
+});
+
+test('TCS008_Other Details and Acknowledgement', async ({ page }) => {
+  await relogin(page);
+  await page.getByRole('link', { name: 'Manage Empanelment', description: 'Manage Empanelment' }).click();
+  //await page.getByText('Other Details').click();
+  await page.getByRole('tab', { name: 'Other Details' }).click();
+  await expect(page.locator('textarea[name="member_of_town_planners"]')).toBeVisible();
+  // OTHER DETAILS section
+  const townPlannerMembership = `TPI/2021/${Math.floor(10000 + Math.random() * 90000)}`;
+  const architectMembership = `IIA/2021/${Math.floor(10000 + Math.random() * 90000)}`;
+  const govtEmpanelment = `MPPWD/2021/${Math.floor(10000 + Math.random() * 90000)}`;
+  console.log(townPlannerMembership);
+  console.log(architectMembership);
+  console.log(govtEmpanelment);
+
+  await page.locator('textarea[name="member_of_town_planners"]').fill(townPlannerMembership);
+  await page.locator('textarea[name="member_of_indian_architecture"]').fill(architectMembership);
+  await page.locator('textarea[name="empanelment_in_mp"]').fill(govtEmpanelment);
+  await expect(page.getByRole('button', { name: 'Save & Next' })).toBeVisible();
+  await page.getByRole('button', { name: 'Save & Next' }).click();
+  await expect(page.getByText('Other additional details')).toBeVisible();
+  await page.getByRole('button', { name: 'OK' }).click();
+  await expect(page.getByRole('heading', { name: 'Acknowledgement' })).toBeVisible();
+
+  // Acknowledgement section
+  await page.getByRole('textbox', { name: 'Remark (optional)' }).click();
+  await page.getByRole('textbox', { name: 'Remark (optional)' }).click();
+  await page.getByRole('textbox', { name: 'Remark (optional)' }).fill('Architect empanelment registration submitted successfully with all required documents, qualifications, experience details, and supporting records attached.');
+  await page.getByRole('checkbox', { name: 'I hereby give my consent to' }).check();
+  await page.getByRole('checkbox', { name: 'I self-certify and declare' }).check();
+  await expect(page.getByRole('button', { name: 'Submit Application' })).toBeVisible();
+  await page.getByRole('button', { name: 'Submit Application' }).click();
+  await expect(page.getByRole('heading', { name: 'Confirm Application Submission' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Yes, Submit Application' })).toBeVisible();
+  await page.getByRole('button', { name: 'Yes, Submit Application' }).click();
+  await expect(page.getByRole('heading', { name: 'Submission Successful' })).toBeVisible();
+  ApplicationNo = (await page.locator('text=Application No:').textContent())?.match(/\d+/)?.[0];
+  console.log('Application Number:', ApplicationNo);
+ // User details to be saved in user-data.json file for execution summary report
+   const userDataPath = path.join(
+  process.cwd(),
+  'test-results',
+  'user-data.json'
+);
+const userData = JSON.parse(
+  fs.readFileSync(userDataPath, 'utf8')
+);
+userData.applicationNumber = ApplicationNo;
+fs.writeFileSync(
+  userDataPath,
+  JSON.stringify(userData, null, 2)
+);
+ //
+  await page.getByRole('button', { name: 'OK' }).click();
+  await expect(page.getByRole('heading', { name: 'Your registration journey' })).toBeVisible();
+}); 
