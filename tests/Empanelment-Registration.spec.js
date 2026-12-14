@@ -14,15 +14,15 @@ let ApplicationNo = '';
 let ArchitectName;
 let ArchitectAddress;
 //******************************************* */
-// Login function for reusability 
+// Re-Login function for reusability 
  async function relogin(page) {
   const loginPage = new LoginPage(page);
   await loginPage.open();
   await loginPage.login(regId, ENV.NEW_PASSWORD);
   await page.waitForTimeout(3000);
 }
-
 //************************************************* */
+
 test('TCS001_Empanelment_UserRegistration', async ({ page }) => {
   const registrationPage = new RegistrationPage(page);
   regId = await registrationPage.registerNewUser();
@@ -47,17 +47,17 @@ test('TCS003_Relogin with Changed Password', async ({ page }) => {
 
 test('TCS004_Application Details_Creation', async ({ page }) => {
   await relogin(page);
-  await page.waitForTimeout(3000);
+  //await page.waitForTimeout(3000);
   // File data read
-  const userData = JSON.parse(
+// File data read
+ const userData = JSON.parse(
   fs.readFileSync(
     path.join(process.cwd(), 'test-results', 'user-data.json'),
     'utf8'
   )
 );
-const mobile = userData.mobileNumber;
-const email = userData.email; 
-  
+  const mobile = userData.mobileNumber;
+ const email = userData.email; 
   await page.getByRole('link', { name: 'Manage Empanelment', description: 'Manage Empanelment' }).click();
   await page.locator('#home1 input[name="architect_name"]').click();
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -90,19 +90,12 @@ const email = userData.email;
   await page.locator('input[name="income_tax_paid"]').fill('256000');
   await expect(page.getByRole('button', { name: 'Save & Next ' })).toBeEnabled();
 // Add data in User data file 
-const userDataPath = path.join(
-  process.cwd(),
-  'test-results',
-  'user-data.json'
-);
+const userDataPath = path.join(process.cwd(),'test-results','user-data.json');
 userData.architectName = ArchitectName;
 userData.architectAddress = ArchitectAddress;
-fs.writeFileSync(
-  userDataPath,
-  JSON.stringify(userData, null, 2)
+fs.writeFileSync(userDataPath,JSON.stringify(userData, null, 2)
 );
 //
-
   await page.getByRole('button', { name: 'Save & Next ' }).click();
   //await expect(page.getByText('Application details submitted')).toBeVisible();
   await page.getByRole('button', { name: 'OK' }).click();
@@ -151,13 +144,11 @@ test('TCS006_Application Qualification', async ({ page }) => {
   //await options.nth(2).click();
   await page.locator('[name="graduation.passing_year_to"]').fill('2010');
   await page.locator('input[name="graduation.grade_percentage"]').fill('88');
-
   //********* */ File Marksheet Upload *************
   await page.locator('#degree-upload-graduation').setInputFiles(
     'test-data/marksheet1.pdf'
   );
   await expect(page.getByRole('link', { name: 'View Uploaded Document' })).toBeVisible();
-
   // PG Details update
   await page.locator('[name="postGraduation.stream"]').fill('M.Com');
   await page.locator('[name="postGraduation.passing_year_to"]').fill('2012');
@@ -171,7 +162,6 @@ test('TCS006_Application Qualification', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Certificate Details' })).toBeVisible();
 
 });
-
 
 test('TCS007_Certificate Details', async ({ page }) => {
   await relogin(page);
@@ -274,29 +264,30 @@ test('TCS008_Other Details and Acknowledgement', async ({ page }) => {
   await page.getByRole('textbox', { name: 'Remark (optional)' }).fill('Architect empanelment registration submitted successfully with all required documents, qualifications, experience details, and supporting records attached.');
   await page.getByRole('checkbox', { name: 'I hereby give my consent to' }).check();
   await page.getByRole('checkbox', { name: 'I self-certify and declare' }).check();
+  // Submit Application and Capture Application Number
   await expect(page.getByRole('button', { name: 'Submit Application' })).toBeVisible();
   await page.getByRole('button', { name: 'Submit Application' }).click();
   await expect(page.getByRole('heading', { name: 'Confirm Application Submission' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Yes, Submit Application' })).toBeVisible();
   await page.getByRole('button', { name: 'Yes, Submit Application' }).click();
   await expect(page.getByRole('heading', { name: 'Submission Successful' })).toBeVisible();
-  ApplicationNo = (await page.locator('text=Application No:').textContent())?.match(/\d+/)?.[0];
-  console.log('Application Number:', ApplicationNo);
- // User details to be saved in user-data.json file for execution summary report
-   const userDataPath = path.join(
-  process.cwd(),
-  'test-results',
-  'user-data.json'
-);
-const userData = JSON.parse(
+  /// Application number capture and write to user-data.json file
+  const applicationText = await page.locator('#swal2-html-container p').nth(1).textContent();
+  console.log('Application Text = ', applicationText);
+ // Extract Digits from the application text using regex
+  const generatedApplicationNumber = applicationText?.match(/\d+/)?.[0];
+  console.log('Generated Application Number = ', generatedApplicationNumber);
+  //read data from user-data.json file and update application number
+  const userDataPath = path.join( process.cwd(),'test-results','user-data.json');
+  const userData = JSON.parse(
   fs.readFileSync(userDataPath, 'utf8')
-);
-userData.applicationNumber = ApplicationNo;
+    );
+userData.applicationNumber = generatedApplicationNumber;
 fs.writeFileSync(
   userDataPath,
   JSON.stringify(userData, null, 2)
 );
- //
+  console.log('Application Number saved successfully');
   await page.getByRole('button', { name: 'OK' }).click();
   await expect(page.getByRole('heading', { name: 'Your registration journey' })).toBeVisible();
 }); 

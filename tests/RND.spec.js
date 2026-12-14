@@ -4,7 +4,6 @@ import { test, expect } from '@playwright/test';
 import { ENV } from '../config/env.js';
 import { RegistrationPage } from '../pages/RegistrationPage.js';
 import { LoginPage } from '../pages/LoginPage.js';
-
 test.describe.configure({
   mode: 'serial',
   timeout: ENV.TIMEOUT
@@ -23,6 +22,8 @@ let ArchitectAddress;
 }
 
 //************************************************* */
+test.describe('Registration Flow', () => {
+
 test('TCS001_Empanelment_UserRegistration', async ({ page }) => {
   const registrationPage = new RegistrationPage(page);
   regId = await registrationPage.registerNewUser();
@@ -35,37 +36,36 @@ test('TCS002_Empanelment_Login and ChangePassword', async ({ page }) => {
   await loginPage.open();
   await loginPage.login(regId, ENV.INITIAL_PASSWORD);
   await loginPage.changePassword();
-
+  
 });
 
 test('TCS003_Relogin with Changed Password', async ({ page }) => {
   const loginPage = new LoginPage(page);
   await loginPage.open();
   await loginPage.login(regId, ENV.NEW_PASSWORD);
-  await page.waitForTimeout(3000);
-  // Storage stage for next TCS execution
-  await page.context().storageState({
-  path: 'playwright/.auth/user.json'
-  });
-  //----------------------------------
-});
+  await page.waitForTimeout(2000);
+  await expect(page.locator('text=Your registration journey')).toBeVisible(); 
+    await page.context().storageState({
+    path: '.auth/user.json'
+   });
+ });
+
+// Next test suite for Application Details, Qualification, Certificate Details, Other Details and Acknowledgement
+test.describe('Empanelment Flow', () => {
+  test.use({storageState: '.auth/user.json'});
 
 test('TCS004_Application Details_Creation', async ({ page }) => {
-test.use({
-  storageState: 'playwright/.auth/user.json'
-});
-  //await relogin(page);
-  await page.waitForTimeout(3000);
-  // File data read
-  const userData = JSON.parse(
-  fs.readFileSync(
-    path.join(process.cwd(), 'test-results', 'user-data.json'),
-    'utf8'
-  )
-);
-const mobile = userData.mobileNumber;
-const email = userData.email; 
+  await page.goto('https://godavari.mp.gov.in/mphb_qa/frontend/website/auth/login');
+  await page.waitForTimeout(5000);
+  console.log('Current URL:', page.url());
+  await page.screenshot({path: 'storage-state-check.png'});
   
+ // await expect(page.locator('text=Your registration journey')).toBeVisible();
+  const userData = JSON.parse(
+  fs.readFileSync(path.join(process.cwd(), 'test-results', 'user-data.json'),'utf8'));
+  // File data read
+  const mobile = userData.mobileNumber;
+  const email = userData.email; 
   await page.getByRole('link', { name: 'Manage Empanelment', description: 'Manage Empanelment' }).click();
   await page.locator('#home1 input[name="architect_name"]').click();
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -120,9 +120,7 @@ fs.writeFileSync(
 
 test('TCS005_Application Details_Update', async ({ page }) => {
   //await relogin(page);
-  test.use({
-  storageState: 'playwright/.auth/user.json'
-});
+
   await page.getByRole('link', { name: 'Manage Empanelment', description: 'Manage Empanelment' }).click();
   await page.locator('#home1 input[name="architect_name"]').click();
   const randomDigits = Math.floor(1000 + Math.random() * 9000);
@@ -145,9 +143,7 @@ test('TCS005_Application Details_Update', async ({ page }) => {
 
 test('TCS006_Application Qualification', async ({ page }) => {
   //await relogin(page);
-  test.use({
-  storageState: 'playwright/.auth/user.json'
-});
+ 
   await page.getByRole('link', { name: 'Manage Empanelment', description: 'Manage Empanelment' }).click();
   await page.getByRole('tab', { name: 'Qualification' }).click();
   await expect(page.getByRole('heading', { name: 'Qualification' })).toBeVisible();
@@ -189,9 +185,6 @@ test('TCS006_Application Qualification', async ({ page }) => {
 
 test('TCS007_Certificate Details', async ({ page }) => {
   //await relogin(page);
-  test.use({
-  storageState: 'playwright/.auth/user.json'
-});
   await page.getByRole('link', { name: 'Manage Empanelment', description: 'Manage Empanelment' }).click();
   await page.getByRole('tab', { name: 'Qualification' }).click();
   await expect(page.getByRole('heading', { name: 'Qualification' })).toBeVisible();
@@ -264,9 +257,7 @@ test('TCS007_Certificate Details', async ({ page }) => {
 
 test('TCS008_Other Details and Acknowledgement', async ({ page }) => {
   //await relogin(page);
-   test.use({
-  storageState: 'playwright/.auth/user.json'
-});
+  
   await page.getByRole('link', { name: 'Manage Empanelment', description: 'Manage Empanelment' }).click();
   //await page.getByText('Other Details').click();
   await page.getByRole('tab', { name: 'Other Details' }).click();
@@ -320,3 +311,6 @@ fs.writeFileSync(
   await page.getByRole('button', { name: 'OK' }).click();
   await expect(page.getByRole('heading', { name: 'Your registration journey' })).toBeVisible();
 }); 
+
+});
+});

@@ -1,0 +1,15 @@
+{
+  "cookies": [
+    {
+      "name": "frontend_auth_token",
+      "value": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vZ29kYXZhcmkubXAuZ292LmluL21waGJfcWEvYmFja2VuZC9hcGkvZnJvbnRlbmQvbG9naW4iLCJpYXQiOjE3OTcxNTM5ODUsImV4cCI6MTc5OTc0NTk4NSwibmJmIjoxNzk3MTUzOTg1LCJqdGkiOiJBSXNvdkdvNnhSVUlRMzdQIiwic3ViIjoiNTU2IiwicHJ2IjoiNmE3NDRiMmMwYzE5NTI0ZDZiY2FjZTA4OTFmZDI2ZjhhMjE4YjdmMCJ9.IBi3uFzHUO61mQP3L6lkGImC9kDxigINLd9hzAYpV6Q",
+      "domain": ".godavari.mp.gov.in",
+      "path": "/mphb_qa",
+      "expires": 1797240386.958298,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": []
+}

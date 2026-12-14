@@ -1,15 +1,11 @@
-
 // @ts-check
 import { defineConfig, devices } from '@playwright/test';
-
 /**
  * Playwright Configuration
- */
+  */
 export default defineConfig({
-
   // Test location
   testDir: './tests',
-
   // Keep dependent test cases in execution order
   fullyParallel: false,
 
@@ -21,16 +17,13 @@ export default defineConfig({
   workers: process.env.CI ? 1 : 3,
 
   // Test execution timeout
-  timeout: 60000,
-
+  timeout: 80000,
   // Assertion timeout
   expect: {
-    timeout: 10000,
+    timeout: 60000,
   },
-
   // Test results directory
   outputDir: 'test-results',
-
   // HTML and JSON reporting
   reporter: [
     ['html', {

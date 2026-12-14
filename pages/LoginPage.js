@@ -33,6 +33,6 @@ export class LoginPage extends BasePage {
     await this.fill(this.page.getByRole('textbox', {name: 'Confirm New Password *'}),ENV.NEW_PASSWORD);
     await this.click(this.page.getByRole('button', {name: 'Update Password'}));
     console.log('Password Changed Successfully');
-    await this.wait(5000);
+    await this.wait(3000);
   }
 }
